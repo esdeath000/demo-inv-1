@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="page-title">Wedding Invitation</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel+Decorative:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<!-- Load wedding data FIRST -->
+<script src="index.js"></script>
+<style>
+:root {
+  --cream:#FAF6EF; --ivory:#F5EDD8;
+  --gold:#C8973A; --gold-light:#E8BC60; --gold-pale:#F0D88A;
+  --burgundy:#6B1A2A; --maroon:#8B2535; --rose:#C4687A;
+  --blush:#F0C5C5; --deep-red:#8B1A2A;
+  --shadow:rgba(107,26,42,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Lato',sans-serif;background:var(--cream);color:var(--burgundy);overflow-x:hidden;}
+
+/* ── ENVELOPE ── */
+#envelope-scene{
+  position:fixed;inset:0;z-index:9999;
+  background:radial-gradient(ellipse at center,#1a0308 0%,#0a0005 100%);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0;
+  transition:opacity .6s ease;
+}
+#envelope-scene.fade-out{opacity:0;pointer-events:none;}
+.envelope-wrap{position:relative;width:320px;height:230px;cursor:pointer;}
+.env-body{
+  position:absolute;bottom:0;width:100%;height:190px;
+  background:linear-gradient(160deg,#7B1C2C 0%,#9B2535 40%,#6B1020 100%);
+  border-radius:4px 4px 8px 8px;
+  box-shadow:0 8px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,210,120,.15);
+  overflow:hidden;
+}
+.env-body::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(45deg,rgba(200,151,58,.04) 0,rgba(200,151,58,.04) 1px,transparent 1px,transparent 12px);
+}
+.env-flap{
+  position:absolute;top:0;left:0;width:100%;height:115px;
+  transform-origin:top center;
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  background:linear-gradient(180deg,#9B2535 0%,#7B1C2C 100%);
+  z-index:10;box-shadow:0 4px 20px rgba(0,0,0,.4);
+}
+.env-seal{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:52px;height:52px;z-index:20;
+  background:radial-gradient(circle,#E8BC60 0%,#C8973A 60%,#A07028 100%);
+  border-radius:50%;box-shadow:0 2px 12px rgba(200,151,58,.5);
+  display:flex;align-items:center;justify-content:center;font-size:22px;color:#7B1C2C;
+}
+.env-bottom-fold{position:absolute;bottom:0;left:0;width:100%;height:90px;clip-path:polygon(0 100%,100% 100%,50% 0);background:linear-gradient(0deg,#5B1020 0%,#7B1C2C 100%);}
+.env-left{position:absolute;top:0;left:0;width:50%;height:100%;clip-path:polygon(0 0,100% 50%,0 100%);background:linear-gradient(90deg,#5B1020 0%,#7B1C2C 100%);}
+.env-right{position:absolute;top:0;right:0;width:50%;height:100%;clip-path:polygon(100% 0,0 50%,100% 100%);background:linear-gradient(270deg,#5B1020 0%,#7B1C2C 100%);}
+.env-gold-trim{position:absolute;inset:0;border:1.5px solid rgba(200,151,58,.3);border-radius:4px 4px 8px 8px;pointer-events:none;}
+.env-inner-card{
+  position:absolute;top:18px;left:18px;right:18px;bottom:18px;
+  background:linear-gradient(135deg,#FAF6EF,#F5EDD8);
+  border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  transform:translateY(40px);opacity:0;box-shadow:inset 0 0 20px rgba(200,151,58,.15);
+}
+.env-inner-card .ic-title{font-family:'Cinzel Decorative',serif;font-size:9px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;}
+.env-inner-card .ic-names{font-family:'Playfair Display',serif;font-size:16px;color:var(--burgundy);font-style:italic;}
+.light-burst{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:0;height:0;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,240,180,1) 0%,rgba(232,188,96,.8) 30%,rgba(200,151,58,0) 70%);
+  pointer-events:none;z-index:30;
+}
+
+/* click-to-open prompt */
+.env-cta{
+  margin-top:36px;display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.env-cta-ring{
+  width:54px;height:54px;border-radius:50%;
+  border:2px solid rgba(200,151,58,.5);
+  display:flex;align-items:center;justify-content:center;
+  animation:ringPulse 2s ease-in-out infinite;
+  cursor:pointer;
+}
+.env-cta-ring svg{width:20px;height:20px;fill:var(--gold);}
+.env-cta-label{
+  font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:3px;
+  color:rgba(200,151,58,.7);text-transform:uppercase;font-style:italic;
+}
+@keyframes ringPulse{0%,100%{box-shadow:0 0 0 0 rgba(200,151,58,.4)}50%{box-shadow:0 0 0 12px rgba(200,151,58,0)}}
+
+/* ── PETALS ── */
+#particle-canvas{position:fixed;inset:0;pointer-events:none;z-index:100;}
+
+/* ── MAIN ── */
+#main-content{opacity:0;transition:opacity .5s;}
+#main-content.visible{opacity:1;}
+.section{padding:72px 24px;max-width:480px;margin:0 auto;}
+.section-reveal{opacity:0;transform:translateY(40px);}
+
+/* ── HEADER ── */
+#section-header{
+  text-align:center;
+  background:linear-gradient(180deg,var(--ivory) 0%,var(--cream) 100%);
+  padding-top:80px;padding-bottom:60px;position:relative;overflow:hidden;
+}
+#section-header::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+.ganesh-motif{font-size:48px;margin-bottom:16px;display:block;filter:drop-shadow(0 2px 8px rgba(200,151,58,.4));animation:float 4s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.header-eyebrow{font-family:'Cormorant Garamond',serif;font-size:11px;letter-spacing:4px;color:var(--gold);text-transform:uppercase;margin-bottom:20px;}
+.header-invite-text{font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--maroon);line-height:1.8;margin-bottom:28px;font-style:italic;white-space:pre-line;}
+.divider-gold{width:120px;height:1.5px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:20px auto;}
+.couple-names{font-family:'Playfair Display',serif;font-size:42px;font-weight:700;color:var(--burgundy);line-height:1.1;margin-bottom:8px;}
+.couple-names span{color:var(--gold);font-style:italic;}
+.header-ampersand{font-family:'Cormorant Garamond',serif;font-size:32px;font-style:italic;color:var(--rose);display:block;margin:4px 0;}
+.header-sub{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--maroon);font-style:italic;margin-top:16px;}
+.corner-ornament{position:absolute;font-size:40px;opacity:.12;color:var(--gold);}
+.corner-ornament.tl{top:12px;left:12px;}
+.corner-ornament.tr{top:12px;right:12px;transform:scaleX(-1);}
+.corner-ornament.bl{bottom:12px;left:12px;transform:scaleY(-1);}
+.corner-ornament.br{bottom:12px;right:12px;transform:scale(-1);}
+
+/* ── SCRATCH ── */
+#section-scratch{background:linear-gradient(135deg,#3D0B15 0%,#6B1A2A 100%);padding:60px 24px;}
+.section-title-light{font-family:'Cinzel Decorative',serif;font-size:18px;color:var(--gold-pale);text-align:center;margin-bottom:8px;letter-spacing:1px;}
+.section-sub-light{font-family:'Cormorant Garamond',serif;font-size:15px;color:rgba(240,216,138,.7);text-align:center;margin-bottom:36px;font-style:italic;}
+.scratch-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.scratch-unit{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.scratch-label{font-family:'Lato',sans-serif;font-size:9px;letter-spacing:3px;color:rgba(240,216,138,.6);text-transform:uppercase;}
+.scratch-card-wrap{position:relative;width:96px;height:96px;border-radius:12px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.4);cursor:crosshair;}
+.scratch-reveal{position:absolute;inset:0;background:linear-gradient(135deg,var(--ivory),var(--cream));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+.scratch-value{font-family:'Playfair Display',serif;font-size:24px;font-weight:900;color:var(--burgundy);line-height:1;}
+.scratch-value-sub{font-family:'Cormorant Garamond',serif;font-size:10px;color:var(--gold);letter-spacing:1px;text-transform:uppercase;}
+.scratch-overlay{position:absolute;inset:0;touch-action:none;}
+.scratch-hint{font-family:'Cormorant Garamond',serif;font-size:11px;letter-spacing:1px;color:rgba(240,216,138,.5);text-align:center;margin-top:20px;font-style:italic;}
+
+/* ── PHOTO CAROUSEL ── */
+#section-photos{padding:60px 24px;text-align:center;background:var(--cream);}
+.section-title-dark{font-family:'Cinzel Decorative',serif;font-size:18px;color:var(--burgundy);margin-bottom:8px;letter-spacing:1px;}
+.section-sub-dark{font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--maroon);margin-bottom:36px;font-style:italic;}
+
+.carousel-outer{
+  position:relative;display:flex;align-items:center;justify-content:center;gap:16px;
+  padding:0 0 20px;
+}
+/* nav buttons */
+.carousel-btn{
+  flex-shrink:0;width:44px;height:44px;border-radius:50%;
+  background:none;border:1.5px solid var(--gold);color:var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .3s;z-index:10;
+  font-size:18px;
+}
+.carousel-btn:hover{background:var(--gold);color:#fff;box-shadow:0 4px 16px rgba(200,151,58,.4);}
+.carousel-btn:active{transform:scale(.92);}
+
+/* The polaroid stage */
+.carousel-stage{
+  position:relative;width:220px;height:285px;flex-shrink:0;
+  perspective:800px;
+}
+.polaroid{
+  position:absolute;inset:0;
+  background:#fff;border-radius:4px;
+  box-shadow:0 8px 30px rgba(107,26,42,.15);
+  padding:12px 12px 42px;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+  will-change:transform,opacity;
+  transition:box-shadow .4s;
+}
+.polaroid.active{
+  box-shadow:0 12px 48px rgba(107,26,42,.30),0 0 0 2.5px var(--gold);
+  cursor:pointer;
+}
+.polaroid.active:hover{
+  box-shadow:0 16px 56px rgba(107,26,42,.38),0 0 0 3px var(--gold-light),0 0 24px rgba(200,151,58,.25);
+  transform:translateY(-3px) scale(1.01);
+  transition:box-shadow .25s, transform .25s;
+}
+/* tap-to-advance hint that appears on active card */
+.polaroid .tap-hint{
+  position:absolute;top:10px;right:10px;
+  background:rgba(200,151,58,.85);color:#fff;
+  font-family:'Lato',sans-serif;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;
+  padding:3px 8px;border-radius:20px;
+  opacity:0;transition:opacity .3s;pointer-events:none;
+}
+.polaroid.active:hover .tap-hint{ opacity:1; }
+.polaroid .p-img{
+  width:100%;height:100%;border-radius:2px;
+  background-size:cover;background-position:center;
+  display:flex;align-items:center;justify-content:center;
+  font-size:56px;
+}
+.polaroid .p-caption{
+  position:absolute;bottom:10px;left:0;right:0;
+  font-family:'Cormorant Garamond',serif;font-size:13px;font-style:italic;
+  color:var(--maroon);text-align:center;
+}
+
+/* dot indicators */
+.carousel-dots{display:flex;gap:8px;justify-content:center;margin-top:4px;}
+.carousel-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:rgba(107,26,42,.2);transition:all .35s;cursor:pointer;
+}
+.carousel-dot.active{
+  background:var(--gold);transform:scale(1.35);
+  box-shadow:0 0 0 2px rgba(200,151,58,.3);
+}
+
+/* ── VENUE ── */
+#section-venue{padding:60px 24px;background:linear-gradient(180deg,var(--ivory) 0%,var(--cream) 100%);}
+.venue-card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 6px 30px var(--shadow);margin-bottom:32px;}
+.venue-img{width:100%;height:180px;display:flex;align-items:center;justify-content:center;font-size:60px;background:linear-gradient(135deg,#8B2535 0%,#C4687A 50%,#C8973A 100%);position:relative;overflow:hidden;}
+.venue-body{padding:20px;}
+.venue-name{font-family:'Playfair Display',serif;font-size:22px;color:var(--burgundy);margin-bottom:4px;}
+.venue-addr{font-family:'Lato',sans-serif;font-size:13px;color:var(--rose);line-height:1.6;margin-bottom:16px;white-space:pre-line;}
+.btn-maps{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--burgundy),var(--maroon));color:#fff;border:none;border-radius:50px;padding:10px 24px;font-family:'Lato',sans-serif;font-size:12px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;text-decoration:none;transition:all .3s;box-shadow:0 4px 16px rgba(107,26,42,.3);}
+.btn-maps:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(107,26,42,.4);}
+.events-heading{font-family:'Cinzel Decorative',serif;font-size:16px;color:var(--burgundy);text-align:center;margin-bottom:20px;letter-spacing:1px;}
+.event-card{background:#fff;border-radius:14px;padding:18px 20px;margin-bottom:14px;box-shadow:0 4px 16px var(--shadow);border-left:4px solid var(--gold);display:grid;grid-template-columns:1fr auto;gap:4px;align-items:start;}
+.event-name{font-family:'Playfair Display',serif;font-size:18px;color:var(--burgundy);font-weight:700;}
+.event-meta{font-family:'Lato',sans-serif;font-size:12px;color:var(--rose);margin-top:4px;}
+.event-icon{font-size:28px;}
+.event-dress{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(200,151,58,.15);flex-wrap:wrap;}
+.dress-label{font-family:'Lato',sans-serif;font-size:10px;letter-spacing:1px;color:var(--gold);text-transform:uppercase;}
+.dress-dot{width:16px;height:16px;border-radius:50%;border:2px solid rgba(0,0,0,.1);flex-shrink:0;}
+.dress-text{font-family:'Cormorant Garamond',serif;font-size:13px;color:var(--maroon);font-style:italic;}
+.btn-dir{grid-column:1/-1;margin-top:10px;display:inline-flex;align-items:center;gap:6px;background:none;border:1.5px solid var(--gold);color:var(--gold);border-radius:50px;padding:7px 18px;font-family:'Lato',sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .3s;width:fit-content;text-decoration:none;}
+.btn-dir:hover{background:var(--gold);color:#fff;}
+
+/* ── RSVP ── */
+#section-rsvp{padding:60px 24px;background:linear-gradient(160deg,#3D0B15 0%,#6B1A2A 100%);}
+.rsvp-card{background:rgba(255,255,255,.06);backdrop-filter:blur(10px);border:1px solid rgba(200,151,58,.25);border-radius:20px;padding:32px 24px;}
+.rsvp-title{font-family:'Cinzel Decorative',serif;font-size:18px;color:var(--gold-pale);text-align:center;margin-bottom:6px;letter-spacing:1px;}
+.rsvp-sub{font-family:'Cormorant Garamond',serif;font-size:15px;color:rgba(240,216,138,.7);text-align:center;margin-bottom:28px;font-style:italic;}
+.form-group{margin-bottom:20px;}
+.form-label{font-family:'Lato',sans-serif;font-size:10px;letter-spacing:2px;color:rgba(240,216,138,.7);text-transform:uppercase;display:block;margin-bottom:8px;}
+.form-input{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(200,151,58,.3);border-radius:10px;padding:12px 16px;font-family:'Cormorant Garamond',serif;font-size:16px;color:#FAF6EF;outline:none;transition:border-color .3s;}
+.form-input::placeholder{color:rgba(240,216,138,.35);font-style:italic;}
+.form-input:focus{border-color:var(--gold);}
+select.form-input option{background:#3D0B15;color:#FAF6EF;}
+.phone-wrap{display:flex;gap:10px;}
+.pill-group{display:flex;gap:10px;}
+.pill-input{display:none;}
+.pill-label{flex:1;text-align:center;padding:11px 10px;font-family:'Lato',sans-serif;font-size:12px;letter-spacing:1px;text-transform:uppercase;border:1.5px solid rgba(200,151,58,.4);border-radius:50px;cursor:pointer;color:rgba(240,216,138,.7);transition:all .3s;}
+.pill-input:checked+.pill-label{background:var(--gold);color:#3D0B15;border-color:var(--gold);font-weight:700;box-shadow:0 4px 16px rgba(200,151,58,.4);}
+.check-group{display:flex;flex-direction:column;gap:10px;}
+.check-item{display:flex;align-items:center;gap:12px;cursor:pointer;}
+.check-box{width:20px;height:20px;border:1.5px solid rgba(200,151,58,.4);border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .3s;background:transparent;}
+.check-input{display:none;}
+.check-input:checked+.check-box{background:var(--gold);border-color:var(--gold);}
+.check-input:checked+.check-box::after{content:'✓';color:#3D0B15;font-size:12px;font-weight:bold;}
+.check-text{font-family:'Cormorant Garamond',serif;font-size:15px;color:rgba(240,216,138,.85);}
+.btn-rsvp{width:100%;padding:16px;border:none;border-radius:50px;background:linear-gradient(135deg,var(--maroon),#C4687A);color:#fff;font-family:'Cinzel Decorative',serif;font-size:14px;letter-spacing:2px;cursor:pointer;box-shadow:0 6px 24px rgba(139,37,53,.5);transition:all .3s;margin-top:8px;}
+.btn-rsvp:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(139,37,53,.6);}
+
+/* submission status bar */
+.rsvp-status{
+  display:none;margin-top:16px;padding:12px 16px;border-radius:10px;
+  font-family:'Cormorant Garamond',serif;font-size:14px;text-align:center;
+}
+.rsvp-status.sending{background:rgba(200,151,58,.15);color:var(--gold-pale);border:1px solid rgba(200,151,58,.3);}
+.rsvp-status.success{background:rgba(74,124,89,.2);color:#a8e6b0;border:1px solid rgba(74,124,89,.4);}
+.rsvp-status.error{background:rgba(255,80,80,.1);color:#ffaaaa;border:1px solid rgba(255,80,80,.3);}
+
+/* Thank you */
+#thankyou-screen{display:none;text-align:center;padding:20px 0;}
+.ty-emoji{font-size:64px;display:block;margin-bottom:20px;animation:float 3s ease-in-out infinite;}
+.ty-title{font-family:'Cinzel Decorative',serif;font-size:20px;color:var(--gold-pale);margin-bottom:12px;}
+.ty-msg{font-family:'Cormorant Garamond',serif;font-size:16px;color:rgba(240,216,138,.8);line-height:1.8;font-style:italic;white-space:pre-line;}
+
+/* ── FOOTER ── */
+#section-footer{background:#1a0308;padding:40px 24px;text-align:center;}
+.footer-names{font-family:'Playfair Display',serif;font-size:24px;color:var(--gold);font-style:italic;margin-bottom:8px;}
+.footer-date{font-family:'Cormorant Garamond',serif;font-size:15px;color:rgba(200,151,58,.6);letter-spacing:3px;}
+.footer-divider{width:60px;height:1px;background:var(--gold);margin:16px auto;opacity:.3;}
+.footer-msg{font-family:'Cormorant Garamond',serif;font-size:13px;color:rgba(200,151,58,.45);font-style:italic;}
+
+/* ── CONFETTI ── */
+#confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:9000;display:none;}
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+<canvas id="particle-canvas"></canvas>
+
+<!-- ═══════════════════════════════════ ENVELOPE ════════════════════════════════ -->
+<div id="envelope-scene">
+  <div class="envelope-wrap" id="envelope-wrap">
+    <div class="env-inner-card" id="env-inner-card">
+      <span class="ic-title">Wedding Invitation</span>
+      <span class="ic-names" id="env-couple-names">— & —</span>
+    </div>
+    <div class="env-body">
+      <div class="env-bottom-fold"></div>
+      <div class="env-left"></div>
+      <div class="env-right"></div>
+      <div class="env-gold-trim"></div>
+    </div>
+    <div class="env-flap" id="env-flap">
+      <div class="env-seal">🌸</div>
+    </div>
+    <div class="light-burst" id="light-burst"></div>
+  </div>
+
+  <!-- click-to-open CTA below envelope -->
+  <div class="env-cta" id="env-cta">
+    <div class="env-cta-ring" id="env-cta-ring">
+      <!-- finger-tap icon -->
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/>
+      </svg>
+    </div>
+    <span class="env-cta-label">Tap to open your invitation</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ MAIN CONTENT ════════════════════════════════ -->
+<div id="main-content">
+
+  <!-- SECTION A: HEADER -->
+  <section id="section-header">
+    <div class="corner-ornament tl">✦</div>
+    <div class="corner-ornament tr">✦</div>
+    <div class="corner-ornament bl">✦</div>
+    <div class="corner-ornament br">✦</div>
+    <div class="section section-reveal">
+      <span class="ganesh-motif" id="hdr-motif">🕉️</span>
+      <p class="header-eyebrow" id="hdr-spiritual"></p>
+      <div class="divider-gold"></div>
+      <p class="header-invite-text" id="hdr-intro"></p>
+      <div class="couple-names" id="hdr-names"></div>
+      <div class="divider-gold"></div>
+      <p class="header-sub">Together with their families</p>
+    </div>
+  </section>
+
+  <!-- SECTION B: SCRATCH CARDS -->
+  <section id="section-scratch">
+    <div class="section section-reveal" style="padding-top:0;padding-bottom:0;">
+      <p class="section-title-light">Save the Date</p>
+      <p class="section-sub-light">Scratch below to reveal our wedding date</p>
+      <div class="scratch-row">
+        <div class="scratch-unit">
+          <span class="scratch-label">Month</span>
+          <div class="scratch-card-wrap">
+            <div class="scratch-reveal">
+              <span class="scratch-value" id="sc-val-month"></span>
+              <span class="scratch-value-sub">Month</span>
+            </div>
+            <canvas class="scratch-overlay" id="sco-month" width="96" height="96"></canvas>
+          </div>
+        </div>
+        <div class="scratch-unit">
+          <span class="scratch-label">Day</span>
+          <div class="scratch-card-wrap">
+            <div class="scratch-reveal">
+              <span class="scratch-value" id="sc-val-day"></span>
+              <span class="scratch-value-sub">Day</span>
+            </div>
+            <canvas class="scratch-overlay" id="sco-day" width="96" height="96"></canvas>
+          </div>
+        </div>
+        <div class="scratch-unit">
+          <span class="scratch-label">Year</span>
+          <div class="scratch-card-wrap">
+            <div class="scratch-reveal">
+              <span class="scratch-value" id="sc-val-year"></span>
+              <span class="scratch-value-sub">Year</span>
+            </div>
+            <canvas class="scratch-overlay" id="sco-year" width="96" height="96"></canvas>
+          </div>
+        </div>
+      </div>
+      <p class="scratch-hint">✦ Scratch gently with your finger ✦</p>
+    </div>
+  </section>
+
+  <!-- SECTION C: PHOTO CAROUSEL -->
+  <section id="section-photos">
+    <div class="section section-reveal" style="padding-top:0;padding-bottom:0;">
+      <p class="section-title-dark">Forever Us</p>
+      <p class="section-sub-dark">Memories we've made, and those yet to come</p>
+
+      <div class="carousel-outer">
+        <button class="carousel-btn" id="carousel-prev" aria-label="Previous photo">&#8592;</button>
+        <div class="carousel-stage" id="carousel-stage"></div>
+        <button class="carousel-btn" id="carousel-next" aria-label="Next photo">&#8594;</button>
+      </div>
+      <div class="carousel-dots" id="carousel-dots"></div>
+    </div>
+  </section>
+
+  <!-- SECTION D: VENUE & FESTIVITIES -->
+  <section id="section-venue">
+    <div class="section section-reveal" style="padding-top:0;padding-bottom:0;">
+      <p class="section-title-dark" style="text-align:center;margin-bottom:20px;">The Venue</p>
+      <div class="venue-card">
+        <div class="venue-img" id="venue-img"></div>
+        <div class="venue-body">
+          <div class="venue-name" id="venue-name"></div>
+          <div class="venue-addr" id="venue-addr"></div>
+          <a class="btn-maps" id="venue-maps-btn" href="#" target="_blank">📍 View on Maps</a>
+        </div>
+      </div>
+      <p class="events-heading">The Festivities</p>
+      <div id="events-list"></div>
+    </div>
+  </section>
+
+  <!-- SECTION E: RSVP -->
+  <section id="section-rsvp">
+    <div class="section section-reveal" style="padding-top:0;padding-bottom:0;">
+      <div class="rsvp-card">
+        <div id="rsvp-form-wrap">
+          <p class="rsvp-title">RSVP</p>
+          <p class="rsvp-sub">Let us know you're coming – we'll save you a seat</p>
+
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-input" placeholder="Your full name" id="rsvp-name">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <div class="phone-wrap">
+              <select class="form-input" id="rsvp-country" style="padding:12px 10px;width:auto;"></select>
+              <input type="tel" class="form-input" id="rsvp-phone" placeholder="Phone number" style="flex:1;">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Will you join us?</label>
+            <div class="pill-group">
+              <input type="radio" name="rsvp-attend" id="accept" class="pill-input" value="accept">
+              <label for="accept" class="pill-label">🎉 Joyfully Accept</label>
+              <input type="radio" name="rsvp-attend" id="decline" class="pill-input" value="decline">
+              <label for="decline" class="pill-label">💔 Regrettably Decline</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Party Size</label>
+            <select class="form-input" id="rsvp-size" style="appearance:none;">
+              <option value="" disabled selected>Select number of guests</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Events You'll Attend</label>
+            <div class="check-group" id="events-check-list"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Song for the Dance Floor 🎵</label>
+            <input type="text" class="form-input" id="rsvp-song" placeholder="e.g. Dilwale Dulhania Le Jayenge">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Dietary Preferences 🍽️</label>
+            <input type="text" class="form-input" id="rsvp-diet" placeholder="Vegetarian, Vegan, No nuts...">
+          </div>
+
+          <button class="btn-rsvp" id="rsvp-submit">Send RSVP 💌</button>
+          <div class="rsvp-status" id="rsvp-status"></div>
+        </div>
+
+        <div id="thankyou-screen">
+          <span class="ty-emoji">💕</span>
+          <p class="ty-title" id="ty-title"></p>
+          <p class="ty-msg" id="ty-msg"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer id="section-footer">
+    <p class="footer-names" id="footer-names"></p>
+    <div class="footer-divider"></div>
+    <p class="footer-date" id="footer-date"></p>
+    <div class="footer-divider"></div>
+    <p class="footer-msg" id="footer-msg"></p>
+  </footer>
+</div><!-- /main-content -->
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   BOOT — wait for WEDDING data then hydrate everything
+═══════════════════════════════════════════════════════════ */
+(function boot() {
+  if (typeof window.WEDDING === 'undefined') {
+    console.error('wedding.js not loaded! Make sure data/wedding.js exists beside this HTML file.');
+    return;
+  }
+  const W = window.WEDDING;
+
+  /* ─── POPULATE STATIC TEXT ─────────────────────────────── */
+  document.getElementById('page-title').textContent =
+    `Wedding Invitation – ${W.groom.firstName} & ${W.bride.firstName}`;
+
+  document.getElementById('env-couple-names').textContent =
+    `${W.groom.firstName} & ${W.bride.firstName}`;
+
+  document.getElementById('hdr-motif').textContent = W.header.spiritualMotif;
+  document.getElementById('hdr-spiritual').textContent = W.header.spiritualText;
+  document.getElementById('hdr-intro').textContent = W.header.inviteIntro;
+  document.getElementById('hdr-names').innerHTML =
+    `${W.groom.firstName}<span class="header-ampersand">&</span>${W.bride.firstName}`;
+
+  // Scratch
+  document.getElementById('sc-val-month').textContent = W.scratchDate.month;
+  document.getElementById('sc-val-day').textContent   = W.scratchDate.day;
+  document.getElementById('sc-val-year').textContent  = W.scratchDate.year;
+
+  // Venue
+  document.getElementById('venue-img').textContent     = W.venue.emoji;
+  document.getElementById('venue-name').textContent    = W.venue.name;
+  document.getElementById('venue-addr').textContent    = W.venue.address;
+  document.getElementById('venue-maps-btn').href       = W.venue.mapsUrl;
+
+  // Footer
+  document.getElementById('footer-names').textContent =
+    `${W.groom.firstName} & ${W.bride.firstName}`;
+  document.getElementById('footer-date').textContent  = W.weddingDate.displayShort;
+  document.getElementById('footer-msg').textContent   = W.header.footerMessage;
+
+  // Thank you
+  document.getElementById('ty-title').textContent = W.rsvp.thankyouTitle;
+  document.getElementById('ty-msg').textContent   =
+    W.rsvp.thankyouMessage + `\n\n${W.groom.firstName} & ${W.bride.firstName}`;
+
+  /* ─── EVENTS LIST ───────────────────────────────────────── */
+  const evList = document.getElementById('events-list');
+  W.events.forEach(ev => {
+    const dots = ev.dressColors.map(c =>
+      `<span class="dress-dot" style="background:${c};"></span>`).join('');
+    evList.innerHTML += `
+      <div class="event-card section-reveal">
+        <div>
+          <div class="event-name">${ev.name}</div>
+          <div class="event-meta">📅 ${ev.date} &nbsp;·&nbsp; ⏰ ${ev.time}</div>
+        </div>
+        <div class="event-icon">${ev.emoji}</div>
+        <div class="event-dress">
+          <span class="dress-label">Dress Code:</span>
+          ${dots}
+          <span class="dress-text">${ev.dressCode}</span>
+        </div>
+        <a href="${ev.mapsUrl}" target="_blank" class="btn-dir">🗺️ Get Directions</a>
+      </div>`;
+  });
+
+  /* ─── RSVP COUNTRY CODES ────────────────────────────────── */
+  const countrySelect = document.getElementById('rsvp-country');
+  W.rsvp.phoneCountryCodes.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.code;
+    opt.textContent = `${c.flag} ${c.code}`;
+    countrySelect.appendChild(opt);
+  });
+
+  /* ─── RSVP PARTY SIZE ───────────────────────────────────── */
+  const sizeSelect = document.getElementById('rsvp-size');
+  W.rsvp.partySizeOptions.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s; opt.textContent = s;
+    sizeSelect.appendChild(opt);
+  });
+
+  /* ─── EVENTS CHECK LIST ─────────────────────────────────── */
+  const checkList = document.getElementById('events-check-list');
+  W.events.forEach((ev, i) => {
+    checkList.innerHTML += `
+      <label class="check-item">
+        <input type="checkbox" class="check-input" id="ev${i}" value="${ev.name}">
+        <div class="check-box"></div>
+        <span class="check-text">${ev.emoji} ${ev.name} – ${ev.date}</span>
+      </label>`;
+  });
+
+  /* ─── CHECKBOX ANIMATION ────────────────────────────────── */
+  document.querySelectorAll('.check-input').forEach(inp => {
+    inp.addEventListener('change', () => {
+      if (inp.checked) {
+        const box = inp.nextElementSibling;
+        gsap.fromTo(box, {scale:.7},{scale:1,duration:.3,ease:'back.out(2)'});
+      }
+    });
+  });
+
+  /* ─── INIT ALL MODULES ──────────────────────────────────── */
+  initEnvelope(W);
+  initScratchCards(W);
+  initCarousel(W);
+  initRSVP(W);
+
+})();
+
+/* ═══════════════════════════════════════════════════════════
+   ENVELOPE  — click only, no auto-open
+═══════════════════════════════════════════════════════════ */
+function initEnvelope(W) {
+  gsap.registerPlugin(ScrollTrigger);
+
+  let opened = false;
+
+  function openEnvelope() {
+    if (opened) return;
+    opened = true;
+
+    document.getElementById('env-cta').style.display = 'none';
+
+    const tl = gsap.timeline();
+    tl.to('#env-flap', {
+      rotateX:-160, duration:1.2, ease:'power2.inOut',
+      transformOrigin:'top center', transformPerspective:600
+    })
+    .to('#env-inner-card', {y:0, opacity:1, duration:.8, ease:'back.out(1.5)'}, '-=.3')
+    .to('#light-burst', {width:600, height:600, opacity:1, duration:.7, ease:'power2.out'}, '-=.2')
+    .to('#light-burst', {opacity:0, duration:.5, ease:'power2.in'}, '+=.1')
+    .call(spawnStardust)
+    .to('#envelope-wrap', {scale:.5, opacity:0, duration:.8, ease:'power2.in'}, '+=.3')
+    .to('#envelope-scene', {opacity:0, duration:.6, ease:'power2.in'}, '-=.4')
+    .call(() => {
+      document.getElementById('envelope-scene').classList.add('fade-out');
+      document.getElementById('main-content').classList.add('visible');
+      startPetalRain();
+      initScrollAnimations();
+    });
+  }
+
+  // Only click / tap opens it
+  document.getElementById('envelope-wrap').addEventListener('click', openEnvelope);
+  document.getElementById('env-cta-ring').addEventListener('click', openEnvelope);
+}
+
+/* ─── stardust ────────────────────────────────────────── */
+function spawnStardust() {
+  const scene = document.getElementById('envelope-scene');
+  for (let i = 0; i < 80; i++) {
+    const p = document.createElement('div');
+    p.style.cssText = `position:absolute;width:${Math.random()*6+2}px;height:${Math.random()*6+2}px;
+      background:hsl(${40+Math.random()*20},100%,${60+Math.random()*30}%);
+      border-radius:50%;left:50%;top:50%;pointer-events:none;
+      box-shadow:0 0 6px 2px rgba(255,220,100,.5);`;
+    scene.appendChild(p);
+    gsap.to(p, {
+      x:(Math.random()-.5)*window.innerWidth*1.5,
+      y:(Math.random()-.5)*window.innerHeight*1.5,
+      opacity:0, scale:Math.random()*2+.5,
+      duration:Math.random()*1.5+.5, ease:'power2.out',
+      onComplete:()=>p.remove()
+    });
+  }
+}
+
+/* ─── petal rain ──────────────────────────────────────── */
+function startPetalRain() {
+  const canvas = document.getElementById('particle-canvas');
+  const ctx = canvas.getContext('2d');
+  const resize = () => { canvas.width=window.innerWidth; canvas.height=window.innerHeight; };
+  resize();
+  window.addEventListener('resize', resize);
+
+  const COLORS = ['#F7C5D3','#E8BC60','#F0D88A','#C4687A','#FAF6EF','#EDA0B0'];
+  const petals = [];
+
+  function spawn() {
+    petals.push({
+      x:Math.random()*canvas.width, y:-16,
+      size:Math.random()*10+5,
+      color:COLORS[Math.floor(Math.random()*COLORS.length)],
+      vy:Math.random()*1.2+.4, vx:(Math.random()-.5)*.8,
+      rot:Math.random()*Math.PI*2, rotSpeed:(Math.random()-.5)*.05,
+      swingOffset:Math.random()*Math.PI*2,
+      opacity:Math.random()*.5+.4,
+      shape:Math.random()>.5?'petal':'rect'
+    });
+  }
+
+  function draw(ts) {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    if(ts % 180 < 17) spawn();
+    for(let i=petals.length-1;i>=0;i--){
+      const p=petals[i];
+      p.y+=p.vy; p.x+=p.vx; p.rot+=p.rotSpeed;
+      ctx.save(); ctx.globalAlpha=p.opacity;
+      ctx.translate(p.x+Math.sin(ts*.001+p.swingOffset)*10,p.y);
+      ctx.rotate(p.rot);
+      if(p.shape==='petal'){
+        ctx.beginPath(); ctx.ellipse(0,0,p.size/2,p.size,0,0,Math.PI*2);
+        ctx.fillStyle=p.color; ctx.fill();
+      } else {
+        ctx.fillStyle=p.color; ctx.fillRect(-p.size/4,-p.size/2,p.size/2,p.size);
+      }
+      ctx.restore();
+      if(p.y>canvas.height+20) petals.splice(i,1);
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+}
+
+/* ─── scroll animations ───────────────────────────────── */
+function initScrollAnimations() {
+  gsap.utils.toArray('.section-reveal').forEach(el => {
+    gsap.fromTo(el, {opacity:0,y:50}, {
+      opacity:1, y:0, duration:.9, ease:'power2.out',
+      scrollTrigger:{trigger:el, start:'top 88%', toggleActions:'play none none none'}
+    });
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SCRATCH CARDS
+═══════════════════════════════════════════════════════════ */
+function initScratchCards(W) {
+  initScratch('sco-month', 60);
+  initScratch('sco-day',   60);
+  initScratch('sco-year',  60);
+}
+
+function initScratch(canvasId, threshold) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  let revealed = false;
+
+  // Paint coating
+  const grad = ctx.createLinearGradient(0,0,w,h);
+  grad.addColorStop(0,'#9B2535'); grad.addColorStop(.5,'#7B1C2C'); grad.addColorStop(1,'#5B1020');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(0,0,w,h,12); else ctx.rect(0,0,w,h);
+  ctx.fill();
+  // decoration
+  ctx.globalAlpha=.15;
+  for(let i=0;i<20;i++){
+    ctx.beginPath(); ctx.arc(Math.random()*w,Math.random()*h,Math.random()*15+5,0,Math.PI*2);
+    ctx.fillStyle='#C8973A'; ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  ctx.fillStyle='rgba(240,216,138,0.7)';
+  ctx.font='bold 10px Lato'; ctx.textAlign='center';
+  ctx.fillText('SCRATCH ME',w/2,h/2-6);
+  ctx.font='18px serif'; ctx.fillText('✦',w/2,h/2+14);
+
+  ctx.globalCompositeOperation='destination-out';
+
+  let scratching = false;
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const src = e.touches ? e.touches[0] : e;
+    return [(src.clientX-rect.left)*(w/rect.width), (src.clientY-rect.top)*(h/rect.height)];
+  }
+  function scratch(x,y){
+    ctx.beginPath(); ctx.arc(x,y,22,0,Math.PI*2); ctx.fill();
+    checkCleared();
+  }
+  function checkCleared(){
+    if(revealed) return;
+    const data = ctx.getImageData(0,0,w,h).data;
+    let t=0; for(let i=3;i<data.length;i+=4) if(data[i]===0) t++;
+    if(t/(w*h)*100 > threshold){ revealed=true; ctx.clearRect(0,0,w,h); miniConfetti(canvas); }
+  }
+
+  canvas.addEventListener('mousedown', e=>{scratching=true; scratch(...getPos(e));});
+  canvas.addEventListener('mousemove', e=>{if(scratching)scratch(...getPos(e));});
+  window.addEventListener('mouseup',   ()=>scratching=false);
+  canvas.addEventListener('touchstart', e=>{e.preventDefault(); scratching=true; scratch(...getPos(e));},{passive:false});
+  canvas.addEventListener('touchmove',  e=>{e.preventDefault(); if(scratching)scratch(...getPos(e));},{passive:false});
+  canvas.addEventListener('touchend',   ()=>scratching=false);
+}
+
+function miniConfetti(sourceEl) {
+  const r=sourceEl.getBoundingClientRect();
+  const cx=r.left+r.width/2, cy=r.top+r.height/2;
+  const colors=['#C8973A','#E8BC60','#8B2535','#F7C5D3','#fff'];
+  for(let i=0;i<30;i++){
+    const p=document.createElement('div');
+    const s=Math.random()*8+4;
+    p.style.cssText=`position:fixed;left:${cx}px;top:${cy}px;width:${s}px;height:${s}px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      border-radius:${Math.random()>.5?'50%':'2px'};pointer-events:none;z-index:9998;`;
+    document.body.appendChild(p);
+    gsap.to(p,{x:(Math.random()-.5)*200,y:(Math.random()-.5)*200-60,
+      opacity:0,rotate:Math.random()*360,scale:Math.random()*1.5+.5,
+      duration:Math.random()*.8+.4,ease:'power2.out',onComplete:()=>p.remove()});
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PHOTO CAROUSEL  — infinite, working nav, elegant borders
+═══════════════════════════════════════════════════════════ */
+function initCarousel(W) {
+  const photos  = W.photos;
+  const stage   = document.getElementById('carousel-stage');
+  const dotsWrap= document.getElementById('carousel-dots');
+  const btnPrev = document.getElementById('carousel-prev');
+  const btnNext = document.getElementById('carousel-next');
+
+  let current = 0;
+  let animating = false;
+  const total = photos.length;
+
+  // Build cards
+  const cards = photos.map((p, i) => {
+    const el = document.createElement('div');
+    el.classList.add('polaroid');
+    if (i === 0) el.classList.add('active');
+
+    const imgStyle = p.imageUrl
+      ? `background-image:url(${p.imageUrl});background-size:cover;background-position:center;`
+      : `background:${p.gradient};`;
+
+    el.innerHTML = `
+      <span class="tap-hint">tap →</span>
+      <div class="p-img" style="${imgStyle}">${p.imageUrl ? '' : (p.emoji || '')}</div>
+      <div class="p-caption">${p.caption}</div>`;
+
+    // Start position: stack them offset
+    gsap.set(el, {
+      x:    i === 0 ? 0 : 30,
+      y:    i === 0 ? 0 : i * 3,
+      zIndex: total - i,
+      opacity: i === 0 ? 1 : i === 1 ? 0.7 : 0.4,
+      scale:  i === 0 ? 1 : 1 - i * 0.04,
+      rotateZ: i === 0 ? 0 : (i % 2 === 0 ? 2 : -2),
+    });
+    stage.appendChild(el);
+    return el;
+  });
+
+  // Build dots
+  const dots = photos.map((_, i) => {
+    const d = document.createElement('div');
+    d.classList.add('carousel-dot');
+    if (i === 0) d.classList.add('active');
+    d.addEventListener('click', () => goTo(i));
+    dotsWrap.appendChild(d);
+    return d;
+  });
+
+  function updateDots(idx) {
+    dots.forEach((d,i) => d.classList.toggle('active', i === idx));
+  }
+
+  function goTo(target, dir) {
+    if (animating) return;
+    if (target === current) return;
+    animating = true;
+
+    // direction: 1 = forward (left swipe), -1 = backward
+    const direction = dir !== undefined ? dir : (target > current || (current === total-1 && target === 0)) ? 1 : -1;
+
+    const outCard = cards[current];
+    const inCard  = cards[target];
+
+    // Slide out current
+    gsap.to(outCard, {
+      x: direction > 0 ? -280 : 280,
+      opacity: 0,
+      rotateZ: direction > 0 ? -12 : 12,
+      scale: 0.85,
+      duration: 0.45,
+      ease: 'power2.in',
+    });
+
+    // Prepare incoming card (hidden offscreen)
+    gsap.set(inCard, {
+      x: direction > 0 ? 280 : -280,
+      opacity: 0,
+      zIndex: total + 1,
+      scale: 0.9,
+      rotateZ: direction > 0 ? 10 : -10,
+    });
+
+    // Slide in new card
+    gsap.to(inCard, {
+      x: 0, y: 0, opacity: 1, scale: 1, rotateZ: 0,
+      zIndex: total + 1,
+      duration: 0.5,
+      ease: 'power2.out',
+      delay: 0.15,
+      onComplete: () => {
+        // Cleanup out card
+        gsap.set(outCard, { x: 30, y: (target + 1) % total * 3, zIndex: 0,
+          opacity: 0.4, scale: 0.92, rotateZ: (target % 2 === 0 ? 2 : -2) });
+        outCard.classList.remove('active');
+
+        inCard.classList.add('active');
+        inCard.style.zIndex = total + 1;
+
+        current = target;
+        updateDots(current);
+        animating = false;
+      }
+    });
+  }
+
+  function next() {
+    const t = (current + 1) % total;
+    goTo(t, 1);
+  }
+  function prev() {
+    const t = (current - 1 + total) % total;
+    goTo(t, -1);
+  }
+
+  btnNext.addEventListener('click', next);
+  btnPrev.addEventListener('click', prev);
+
+  // Clicking the active card itself advances to next
+  stage.addEventListener('click', e => {
+    // ignore if user is ending a swipe gesture
+    if (Math.abs(swipeDelta) > 10) return;
+    next();
+  });
+
+  // Dynamic cursor: show a "pointer / push" feel
+  stage.style.cursor = 'pointer';
+
+  // Swipe support (also used to suppress spurious click after swipe)
+  let touchX = 0;
+  let swipeDelta = 0;
+  stage.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; swipeDelta = 0; });
+  stage.addEventListener('touchmove',  e => { swipeDelta = touchX - e.touches[0].clientX; });
+  stage.addEventListener('touchend',   e => {
+    const dx = touchX - e.changedTouches[0].clientX;
+    swipeDelta = dx;
+    if (Math.abs(dx) > 40) dx > 0 ? next() : prev();
+    // reset delta after a tick so the click handler (which fires after touchend) can read it
+    setTimeout(() => swipeDelta = 0, 50);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RSVP  — submit to endpoint or console, show thank-you
+═══════════════════════════════════════════════════════════ */
+function initRSVP(W) {
+  document.getElementById('rsvp-submit').addEventListener('click', async () => {
+    const name = document.getElementById('rsvp-name').value.trim();
+    if (!name) {
+      gsap.to('#rsvp-name', {
+        keyframes:{x:[-8,8,-6,6,-4,4,0]}, duration:.5, ease:'power1.inOut'
+      });
+      document.getElementById('rsvp-name').focus();
+      return;
+    }
+
+    // Collect form data
+    const attend   = document.querySelector('input[name="rsvp-attend"]:checked')?.value || 'not specified';
+    const country  = document.getElementById('rsvp-country').value;
+    const phone    = document.getElementById('rsvp-phone').value;
+    const size     = document.getElementById('rsvp-size').value;
+    const song     = document.getElementById('rsvp-song').value;
+    const diet     = document.getElementById('rsvp-diet').value;
+    const events   = [...document.querySelectorAll('.check-input:checked')].map(c => c.value);
+
+    const payload  = { name, phone:`${country} ${phone}`, attend, size, events, song, diet,
+                       submittedAt: new Date().toISOString() };
+
+    const statusEl = document.getElementById('rsvp-status');
+    const endpoint = W.rsvp.submitEndpoint;
+
+    showStatus(statusEl, 'sending', '✨ Sending your RSVP…');
+
+    if (endpoint) {
+      /* ── REAL SUBMISSION ── */
+      try {
+        const res = await fetch(endpoint, {
+          method:'POST',
+          headers:{'Content-Type':'application/json','Accept':'application/json'},
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`Server responded ${res.status}`);
+        showStatus(statusEl, 'success', '💌 RSVP received!');
+        setTimeout(showThankyou, 800);
+      } catch(err) {
+        console.error('RSVP submission error:', err);
+        showStatus(statusEl, 'error',
+          `⚠️ Could not reach the server. Please try again or send a message directly.`);
+      }
+    } else {
+      /* ── DEMO MODE — log to console ── */
+      console.log('── RSVP Submission (demo mode) ──', payload);
+      setTimeout(() => {
+        showStatus(statusEl, 'success', '💌 RSVP received!');
+        setTimeout(showThankyou, 700);
+      }, 900);
+    }
+  });
+
+  function showStatus(el, type, msg) {
+    el.className = `rsvp-status ${type}`;
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  function showThankyou() {
+    launchConfetti();
+    const form = document.getElementById('rsvp-form-wrap');
+    const ty   = document.getElementById('thankyou-screen');
+    gsap.to(form, { opacity:0, y:-20, duration:.4, onComplete:()=>{
+      form.style.display = 'none';
+      ty.style.display   = 'block';
+      gsap.fromTo(ty, {opacity:0,y:30}, {opacity:1,y:0,duration:.7,ease:'back.out(1.5)'});
+    }});
+  }
+}
+
+/* ─── full-screen confetti burst ─────────────────────── */
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  canvas.style.display = 'block';
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+  const COLORS = ['#C8973A','#E8BC60','#8B2535','#F7C5D3','#FFFFFF','#C4687A','#F0D88A'];
+  const pieces = Array.from({length:200}, ()=>({
+    x:Math.random()*canvas.width, y:-20-Math.random()*200,
+    w:Math.random()*12+4, h:Math.random()*6+3,
+    color:COLORS[Math.floor(Math.random()*COLORS.length)],
+    rot:Math.random()*Math.PI*2, rotSpeed:(Math.random()-.5)*.2,
+    vy:Math.random()*5+3, vx:(Math.random()-.5)*3,
+  }));
+  let raf;
+  (function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    let done=true;
+    pieces.forEach(p=>{
+      p.y+=p.vy; p.x+=p.vx; p.rot+=p.rotSpeed; p.vy+=.05;
+      if(p.y<canvas.height+20) done=false;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.fillStyle=p.color; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+    });
+    if(!done) raf=requestAnimationFrame(draw);
+    else { canvas.style.display='none'; cancelAnimationFrame(raf); }
+  })();
+}
+/* ═══════════════════════════════════════════════════════════
+   CUSTOM CURSOR — Mac-style hand pointer
+═══════════════════════════════════════════════════════════ */
+(function initCursor(){
+  const dot   = document.getElementById('custom-cursor');
+  const ring  = document.getElementById('cursor-ring');
+  const svgEl = document.getElementById('cursor-svg');
+
+  // Hot-spot of the hand SVG is the tip of the index finger:
+  // roughly x=11.5, y=5 inside the 32×38 viewBox → ~36% x, ~13% y
+  const HOT_X = 11;   // pixels from left of SVG to fingertip
+  const HOT_Y = 5;    // pixels from top  of SVG to fingertip
+
+  let mx = -200, my = -200;
+  let rx = -200, ry = -200;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX;
+    my = e.clientY;
+    // position so fingertip sits exactly on mouse coordinate
+    dot.style.transform = `translate(${mx - HOT_X}px, ${my - HOT_Y}px)`;
+  });
+
+  // Ring trails with lerp
+  (function lerpRing(){
+    rx += (mx - rx) * 0.13;
+    ry += (my - ry) * 0.13;
+    ring.style.transform = `translate(${rx - 19}px, ${ry - 19}px)`;
+    requestAnimationFrame(lerpRing);
+  })();
+
+  // Hover: enlarge ring over interactive elements
+  const hoverSel = 'a,button,label,.carousel-btn,.btn-maps,.btn-dir,.btn-rsvp,.pill-label,.check-item,.carousel-stage,.scratch-card-wrap,.envelope-wrap,.env-cta-ring,.carousel-dot';
+
+  document.addEventListener('mouseover', e => {
+    if (e.target.closest(hoverSel)) {
+      document.body.classList.add('cursor-hover');
+    }
+  });
+  document.addEventListener('mouseout', e => {
+    if (e.target.closest(hoverSel)) {
+      document.body.classList.remove('cursor-hover');
+    }
+  });
+
+  // Click: hand squishes down slightly
+  document.addEventListener('mousedown', () => {
+    document.body.classList.add('cursor-click');
+    gsap.to(svgEl, { scaleY: 0.82, scaleX: 1.08, transformOrigin: 'bottom center', duration: 0.1, ease: 'power2.in' });
+  });
+  document.addEventListener('mouseup', () => {
+    document.body.classList.remove('cursor-click');
+    gsap.to(svgEl, { scaleY: 1, scaleX: 1, duration: 0.3, ease: 'elastic.out(1, 0.4)' });
+  });
+
+  // Hide / show on window enter / leave
+  document.addEventListener('mouseleave', () => { dot.style.opacity = '0'; ring.style.opacity = '0'; });
+  document.addEventListener('mouseenter', () => { dot.style.opacity = '1'; ring.style.opacity = '1'; });
+})();
+</script>
+</body>
+</html>
